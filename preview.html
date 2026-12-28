@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Лайт 1 · Световые сцены</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b0c11;color:#f6f5f3;font:16px/1.45 'Segoe UI',system-ui,sans-serif;display:grid;min-height:100svh;place-items:center}
+main{width:min(1090px,94vw);padding:24px 12px}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:14px}header{padding:0 0 20px;border-bottom:1px solid #ffffff20}
+.tag{font:600 11px/1.6 'Segoe UI',sans-serif;letter-spacing:2px;text-transform:uppercase;color:#b1b1bf}
+header span:first-child{color:#ebeaf2}header i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#fd8e64;margin-right:10px}
+article{display:grid;grid-template-columns:1.04fr 1fr;align-items:center;gap:4%;padding:42px 0}
+#stage{aspect-ratio:1;position:relative;display:grid;place-items:center;isolation:isolate}
+#stage:before{content:'';position:absolute;inset:0;background:radial-gradient(closest-side,var(--ambient),transparent);opacity:.28;filter:blur(20px)}
+#top{position:relative;display:grid;place-items:center;width:78%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 42% 15%,#383a45,#22232d 52%,#191a22 82%,#262832);box-shadow:0 22px 40px #000b,0 10px 0 #14151b,0 0 0 1px #34353d,inset 2px 3px 4px #ffffff18,inset -2px -3px 5px #0007,inset 0 0 0 6px #ffffff05,inset 0 0 35px #0007}
+#top:before{content:'';position:absolute;inset:4%;border:1px solid #0e0e1760;border-radius:50%}
+canvas{width:88%;height:88%;position:absolute}
+.dot{position:absolute;height:4px;width:4px;border-radius:50%;background:#101116;box-shadow:0 1px #ffffff18}
+.glyph{position:absolute;color:#a6a7b3;opacity:.76;line-height:1;font-size:clamp(16px,2.4vw,27px);font-weight:300}
+h1{font-size:clamp(32px,3.8vw,48px);font-weight:550;letter-spacing:-.04em;margin:8px 0 4px;line-height:1.16}
+#phrase{font-size:18px;color:#bfbdcb;margin:12px 0 26px}
+#presets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+button,input{cursor:pointer}button{background:#171820;border:1px solid #30313d;border-radius:14px;color:#d9d9e3;font:500 14px/1.2 'Segoe UI',system-ui,sans-serif;padding:13px 10px;text-align:left;transition:background .2s}
+button:hover{background:#232531}button[aria-pressed=true]{border-color:#e7e5ef;background:#262832;color:white}button:focus-visible,input:focus-visible{outline:2px solid #90defc;outline-offset:3px}
+.strip{display:block;width:52px;height:6px;border-radius:9px;margin-bottom:12px}
+.row{margin-top:24px;font-size:14px;color:#bcbcca}
+#pause{min-width:104px;text-align:center;padding:11px 12px}
+input{width:100%;accent-color:white;min-width:60px}output{min-width:45px;text-align:right;font-variant-numeric:tabular-nums}
+footer{padding:18px 0 0;border-top:1px solid #ffffff20;color:#9697a8;font-size:13px}
+#zones{display:flex;gap:8px;align-items:center}#zones i{width:15px;height:15px;border-radius:100%}
+@media(max-width:800px){article{display:flex;flex-direction:column;gap:15px;padding:12px 0 25px}main{max-width:520px;padding:18px 0}#stage{width:min(37svh,78vw)}section{width:100%}#presets{gap:6px}button{font-size:13px;padding:10px 7px}.tag{letter-spacing:1.4px;font-size:10px}#phrase{margin:7px 0 18px;font-size:16px}.row{gap:9px;margin-top:18px}.strip{margin-bottom:9px}#pause{min-width:78px}header{padding-bottom:13px}}
+</style>
+<main><header><span class="tag"><i></i>Лайт 1 &nbsp; / &nbsp; Логотип</span><span class="tag">YaJarvis &nbsp; 1.1.0</span></header>
+<article><div id="stage"><div id="top">
+<canvas width="360" height="360" aria-label="Пример свечения трёх зон"></canvas>
+<span class="glyph" style="top:11%;font-size:16px">Ⅱ</span><span class="glyph" style="bottom:10%;font-size:19px">⊘</span>
+<span class="glyph" style="left:11%">−</span><span class="glyph" style="right:11%">+</span>
+</div></div>
+<section><div class="row" style="margin:0"><span class="tag" id="num"></span><span id="zones"><i></i><i></i><i></i></span></div>
+<h1></h1><p id="phrase"></p>
+<div id="presets"></div>
+<div class="row"><button id="pause">Пауза</button><label for="speed">Скорость</label><input id="speed" type="range" min="50" max="175" value="100" step="5"><output>100 %</output></div>
+</section></article>
+<footer>Предпросмотр на компьютере. Колонка не подключается. Реальные оттенки зависят от рассеивателя и яркости.</footer></main>
+<script>
+const frames=Uint8Array.from(atob('DATA_FRAMES'),c=>c.charCodeAt(0));
+const $=s=>document.querySelector(s), cvs=$("canvas"),ctx=cvs.getContext("2d");
+const labels=['Лава-лампа','Северное сияние','Океан','Камин','Закат','Космос','Плавная радуга','Шёлк','Световое шоу'];
+const swatches=['#ad0643,#fb411c,#ffb534','#753dec,#0ac8df,#67ffb1','#163aec,#1598ff,#82fff3','#6f160a,#ff6d19,#ffc340','#4b27a5,#ed3085,#ff9b5b','#332973,#773ddd,#b999ff','#ff4186,#ffbd18,#38e5a9,#615aff','#144091,#00b4ff,#45ddff','#fa5d32,#9152f9,#0ca8dc,#62ffc6'];
+let idx=0,t=0,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,v=1,prev=performance.now(),source=null,fade=1,last=null;
+for(let a of [45,135,225,315]){
+ const d=document.createElement('span');d.className='dot';d.style.left=50+33*Math.cos(a*Math.PI/180)+'%';d.style.top=50+33*Math.sin(a*Math.PI/180)+'%';$('#top').append(d)
+}
+function select(i){
+ source=last;idx=i;t=0;fade=source?0:1;
+ $('h1').textContent=labels[i];$('#phrase').textContent='«Джарвис, '+labels[i].toLowerCase()+'»';
+ $('#num').textContent='СЦЕНА 0'+(i+1)+' / 09';
+ Array.from($('#presets').children).forEach((el,j)=>el.setAttribute('aria-pressed',j===i));
+ if(!playing){fade=1;draw()}
+}
+labels.forEach((name,i)=>{
+ const b=document.createElement('button'),s=document.createElement('span');s.className='strip';s.style.background='linear-gradient(90deg,'+swatches[i]+')';b.append(s,name);b.onclick=()=>select(i);$('#presets').append(b)
+});
+const ease=x=>x*x*(3-2*x);
+function frame(i,t){
+ const len=i===8?176:45,offset=i*900*9,j=offset+Math.min(len*20-1,Math.floor(t*20))*9;
+ let x=Array.from(frames.subarray(j,j+9));
+ if(t>len-1.25){const m=ease((t-len+1.25)/1.25);x=x.map((c,k)=>c*(1-m)+frames[offset+k]*m)}
+ return x
+}
+const css=(rgb,a=1)=>'rgba('+rgb.map(x=>Math.round(255*Math.pow(x/255,.59))).join(',')+','+a+')';
+function draw(){
+ let arr=frame(idx,t);
+ if(source&&fade<1)arr=arr.map((c,i)=>source[i]+(c-source[i])*ease(fade));
+ last=arr;
+ ctx.clearRect(0,0,360,360);
+ ctx.globalCompositeOperation='lighter';
+ const avg=[0,1,2].map(i=>(arr[i]+arr[i+3]+arr[i+6])/3);
+ $('#stage').style.setProperty('--ambient',css(avg));
+ for(let k=0;k<3;k++){
+  const a=(k*120-90)*Math.PI/180,x=180+32*Math.cos(a),y=180+32*Math.sin(a),rgb=arr.slice(k*3,k*3+3);
+  $('#zones').children[k].style.background=css(rgb);
+  for(const [r,alpha] of [[145,.14],[82,.28],[51,.7]]) {
+   let g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,css(rgb,alpha));g.addColorStop(.45,css(rgb,alpha*.67));g.addColorStop(1,css(rgb,0));ctx.fillStyle=g;ctx.fillRect(0,0,360,360)
+  }
+ }
+}
+function tick(now){
+ const dt=Math.min(.1,(now-prev)/1000);
+ if(dt>=.044){prev=now;if(playing){t=(t+dt*v)%(idx===8?176:45);fade=Math.min(1,fade+dt/1.25);draw()}}
+ requestAnimationFrame(tick)
+}
+$('#speed').oninput=e=>{v=+e.target.value/100;$('output').textContent=e.target.value+' %'};
+function sync(){$('#pause').textContent=playing?'Пауза':'Пуск'}
+$('#pause').onclick=()=>{playing=!playing;sync()};
+sync();select(0);draw();requestAnimationFrame(tick)
+</script></html>

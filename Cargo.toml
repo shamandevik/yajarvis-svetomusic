@@ -1,0 +1,15 @@
+[package]
+name = "lite-logo"
+edition = "2024"
+version = "1.2.0"
+[dependencies]
+jarvis-plugin-sdk = { path = "sdk", features = ["process"] }
+tokio = { version = "1", features = ["rt","time","macros","sync"] }
+[dev-dependencies]
+tokio = { version = "1", features = ["test-util"] }
+[profile.release]
+opt-level = "z"
+lto = true
+strip = true
+panic = "abort"
+codegen-units = 1
